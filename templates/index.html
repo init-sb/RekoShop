@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RekoShop — Katalog Produk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="container navbar__inner">
+            <a href="{{ url_for('index') }}" class="logo">Reko<span>Shop</span></a>
+
+            <form class="search" action="{{ url_for('index') }}" method="get">
+                {% if active_category %}
+                <input type="hidden" name="category" value="{{ active_category }}">
+                {% endif %}
+                <input type="search" name="q" value="{{ keyword or '' }}"
+                       placeholder="Cari produk...">
+                <button type="submit">Cari</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- JUDUL -->
+        <section class="page-head">
+            <h1>Katalog Produk</h1>
+            <p>
+                {{ total }} produk
+                {% if keyword %}untuk "<strong>{{ keyword }}</strong>"{% endif %}
+            </p>
+        </section>
+
+        <!-- FILTER KATEGORI -->
+        <nav class="tabs" aria-label="Filter kategori">
+            <a href="{{ url_for('index', q=keyword) }}"
+               class="tab {{ 'is-active' if not active_category }}">Semua</a>
+            {% for t in tabs %}
+            <a href="{{ url_for('index', category=t.value, q=keyword) }}"
+               class="tab {{ 'is-active' if active_category == t.value }}">{{ t.label }}</a>
+            {% endfor %}
+        </nav>
+
+        <!-- GRID PRODUK -->
+        {% if products %}
+        <section class="grid">
+            {% for p in products %}
+            <a class="card" href="{{ url_for('product_detail', product_id=p.product_id) }}">
+                <div class="card__img">
+                    {% if p.discount_percentage %}
+                    <span class="badge">-{{ p.discount_percentage|int }}%</span>
+                    {% endif %}
+                    <img src="{{ p.img_link }}" alt="{{ p.product_name }}"
+                         loading="lazy" referrerpolicy="no-referrer"
+                         onerror="this.style.visibility='hidden'">
+                </div>
+                <div class="card__body">
+                    <h3 class="card__title">{{ p.product_name }}</h3>
+                    <div class="card__rating">
+                        <span class="star">★</span>
+                        {{ p.rating if p.rating else '-' }}
+                        <span class="muted">({{ p.rating_count_fmt }})</span>
+                    </div>
+                    <div class="card__price">
+                        <strong>{{ p.discounted_price_fmt }}</strong>
+                        <del>{{ p.actual_price_fmt }}</del>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </section>
+        {% else %}
+        <div class="empty">
+            <p>Produk tidak ditemukan.</p>
+            <a href="{{ url_for('index') }}">Lihat semua produk</a>
+        </div>
+        {% endif %}
+
+        <!-- PAGINATION -->
+        {% if total_pages > 1 %}
+        <nav class="pagination" aria-label="Halaman">
+            {% if page > 1 %}
+            <a href="{{ url_for('index', category=active_category, q=keyword, page=page-1) }}">‹</a>
+            {% endif %}
+
+            {% for num in page_numbers %}
+                {% if num is none %}
+                    <span class="dots">…</span>
+                {% elif num == page %}
+                    <span class="current">{{ num }}</span>
+                {% else %}
+                    <a href="{{ url_for('index', category=active_category, q=keyword, page=num) }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page < total_pages %}
+            <a href="{{ url_for('index', category=active_category, q=keyword, page=page+1) }}">›</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">RekoShop — Proyek UAS Pemrograman Lanjut</div>
+    </footer>
+
+</body>
+</html>

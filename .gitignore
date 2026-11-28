@@ -1,0 +1,18 @@
+# Virtual environment
+venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+
+# Database
+*.db
+
+# Model ML — terlalu besar untuk GitHub
+ml/
+
+# Data mentah (bukan amazon_final.csv)
+amazon.csv
+
+# VS Code
+.vscode/

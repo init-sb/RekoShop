@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ product.product_name[:60] }} — RekoShop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="container navbar__inner">
+            <a href="{{ url_for('index') }}" class="logo">Reko<span>Shop</span></a>
+            <form class="search" action="{{ url_for('index') }}" method="get">
+                <input type="search" name="q" placeholder="Cari produk...">
+                <button type="submit">Cari</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- BREADCRUMB -->
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Beranda</a>
+            <span>›</span>
+            <a href="{{ url_for('index', category=product.main_category) }}">
+    {{ {
+        'Electronics': 'Elektronik',
+        'Computers&Accessories': 'Komputer & Aksesori',
+        'Home&Kitchen': 'Rumah & Dapur',
+        'OfficeProducts': 'Alat Kantor'
+    }.get(product.main_category, product.main_category) }}
+</a>
+            <span>›</span>
+            <span>{{ product.product_name[:40] }}...</span>
+        </nav>
+
+        <!-- DETAIL PRODUK -->
+        <section class="detail">
+
+            <!-- Gambar -->
+            <div class="detail__img">
+                {% if product.discount_percentage %}
+                <span class="badge">-{{ product.discount_percentage|int }}%</span>
+                {% endif %}
+                <img src="{{ product.img_link }}"
+                     alt="{{ product.product_name }}"
+                     referrerpolicy="no-referrer"
+                     onerror="this.style.visibility='hidden'">
+            </div>
+
+            <!-- Info -->
+            <div class="detail__info">
+                <span class="detail__category">{{ product.main_category }}</span>
+                <h1 class="detail__title">{{ product.product_name }}</h1>
+
+                <!-- Rating -->
+                <div class="detail__rating">
+                    <span class="star">★</span>
+                    <strong>{{ product.rating if product.rating else '-' }}</strong>
+                    <span class="muted">{{ product.rating_count_fmt }}</span>
+                </div>
+
+                <!-- Harga -->
+                <div class="detail__price">
+                    <strong>{{ product.discounted_price_fmt }}</strong>
+                    <del>{{ product.actual_price_fmt }}</del>
+                    {% if product.discount_percentage %}
+                    <span class="detail__discount">
+                        Hemat {{ product.discount_percentage|int }}%
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Deskripsi -->
+                <div class="detail__desc">
+                    <h3>Deskripsi Produk</h3>
+                    <p>{{ product.about_product }}</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- REKOMENDASI -->
+        {% if recommendations %}
+        <section class="reko">
+            <h2 class="reko__title">Produk Serupa</h2>
+            <div class="grid">
+                {% for r in recommendations %}
+                <a class="card" href="{{ url_for('product_detail', product_id=r.product_id) }}">
+                    <div class="card__img">
+                        {% if r.discount_percentage %}
+                        <span class="badge">-{{ r.discount_percentage|int }}%</span>
+                        {% endif %}
+                        <img src="{{ r.img_link }}"
+                             alt="{{ r.product_name }}"
+                             loading="lazy"
+                             referrerpolicy="no-referrer"
+                             onerror="this.style.visibility='hidden'">
+                    </div>
+                    <div class="card__body">
+                        <h3 class="card__title">{{ r.product_name }}</h3>
+                        <div class="card__rating">
+                            <span class="star">★</span>
+                            {{ r.rating if r.rating else '-' }}
+                            <span class="muted">({{ r.rating_count_fmt }})</span>
+                        </div>
+                        <div class="card__price">
+                            <strong>{{ r.discounted_price_fmt }}</strong>
+                            <del>{{ r.actual_price_fmt }}</del>
+                        </div>
+                        <div class="card__similarity">
+                            <span>Kemiripan: {{ (r.similarity_score * 100)|int }}%</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- TOMBOL KEMBALI -->
+        <div class="back">
+            <a href="{{ url_for('index') }}">← Kembali ke Katalog</a>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">RekoShop — Proyek UAS Pemrograman Lanjut</div>
+    </footer>
+
+</body>
+</html>
