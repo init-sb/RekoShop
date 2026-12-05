@@ -24,10 +24,8 @@ from recommender import (
 # ── 1. INISIALISASI FLASK ─────────────────────────────────────
 app = Flask(__name__)
 
-# ── 2. SETUP DATABASE SAAT FLASK START ───────────────────────
-with app.app_context():
-    init_db()
-    import_data()
+# ── 2. DATA LOADED OTOMATIS DI DATABASE.PY ───────────────────
+# CSV di-load saat import, tidak perlu init database
 
 # ── 3. KONFIGURASI ────────────────────────────────────────────
 PER_PAGE = 20
