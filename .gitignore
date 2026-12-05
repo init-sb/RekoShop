@@ -8,9 +8,6 @@ __pycache__/
 # Database
 *.db
 
-# Model ML — terlalu besar untuk GitHub
-ml/
-
 # Data mentah (bukan amazon_final.csv)
 amazon.csv
 
